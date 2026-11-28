@@ -16,7 +16,7 @@ func TestReaderSecurityAndEscaping(t *testing.T) {
 		t.Fatal(e)
 	}
 	defer reader.Close()
-	u := reader.URL("123")
+	u := reader.URL("00000000-0000-4000-8000-000000000001")
 	client := &http.Client{Timeout: 5 * time.Second}
 	resp, e := client.Get(*u)
 	if e != nil {

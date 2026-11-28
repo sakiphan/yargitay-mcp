@@ -48,7 +48,7 @@ func NewClient(c Config) (*Client, error) {
 	return &Client{config: c, http: &http.Client{Transport: t, Timeout: c.Timeout, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}, limiter: sharedLimiter(c), cache: newCache(c.CacheItems, c.CacheBytes), flights: map[string]*flight{}}, nil
 }
 func (c *Client) Close()         { c.http.CloseIdleConnections() }
-func sourceURL(id string) string { return BaseURL + "/getDokuman?" + url.Values{"id": {id}}.Encode() }
+func sourceURL(id string) string { return BaseURL + "/kararlar/" + url.PathEscape(id) }
 
 func (c *Client) cached(ctx context.Context, namespace string, key any, ttl time.Duration, fetch func(context.Context) ([]byte, error)) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(ctx, c.config.Deadline)
@@ -97,31 +97,34 @@ func (c *Client) cached(ctx context.Context, namespace string, key any, ttl time
 	return f.data, f.err
 }
 
-func searchPayload(r SearchRequest) map[string]any {
+func searchParams(r SearchRequest) url.Values {
 	// Public queries are literal phrases, not the upstream's advanced syntax.
 	phrase := ""
 	if r.Query != nil {
 		phrase = `"` + *r.Query + `"`
 	}
-	d := map[string]any{"arananKelime": phrase, "birimYrgKurulDaire": "", "birimYrgHukukDaire": "", "birimYrgCezaDaire": "", "pageNumber": *r.Page, "pageSize": *r.PageSize, "siralama": map[string]string{"case_number": "1", "decision_number": "2", "decision_date": "3"}[*r.SortBy], "siralamaDirection": *r.SortDirection}
-	for k, v := range map[string]*int{"esasYil": r.CaseYear, "esasIlkSiraNo": r.CaseFrom, "esasSonSiraNo": r.CaseTo, "kararYil": r.DecisionYear, "kararIlkSiraNo": r.DecisionFrom, "kararSonSiraNo": r.DecisionTo} {
-		d[k] = ""
+	d := url.Values{"page": {strconv.Itoa(*r.Page - 1)}, "size": {strconv.Itoa(*r.PageSize)}}
+	if phrase != "" {
+		d.Set("searchText", phrase)
+	}
+	if *r.SortBy == "decision_date" {
+		d.Set("sortOrder", "tarih_desc")
+	}
+	for k, v := range map[string]*int{"esasYilMin": r.CaseYear, "esasYilMax": r.CaseYear, "esasSiraMin": r.CaseFrom, "esasSiraMax": r.CaseTo, "kararYilMin": r.DecisionYear, "kararYilMax": r.DecisionYear, "kararSiraMin": r.DecisionFrom, "kararSiraMax": r.DecisionTo} {
 		if v != nil {
-			d[k] = strconv.Itoa(*v)
+			d.Set(k, strconv.Itoa(*v))
 		}
 	}
-	for k, v := range map[string]*string{"baslangicTarihi": r.DateFrom, "bitisTarihi": r.DateTo} {
-		d[k] = ""
+	for k, v := range map[string]*string{"kararTarihiMin": r.DateFrom, "kararTarihiMax": r.DateTo} {
 		if v != nil {
-			t, _ := time.Parse("2006-01-02", *v)
-			d[k] = t.Format("02.01.2006")
+			d.Set(k, *v)
 		}
 	}
 	if r.Unit != nil {
 		u, _ := FindUnit(*r.Unit)
-		d[u.UpstreamField] = u.UpstreamValue
+		d.Set("daireIds", u.UpstreamValue)
 	}
-	return map[string]any{"data": d}
+	return d
 }
 func (c *Client) Search(ctx context.Context, r SearchRequest) (SearchResponse, error) {
 	if err := r.Normalize(); err != nil {
@@ -131,8 +134,7 @@ func (c *Client) Search(ctx context.Context, r SearchRequest) (SearchResponse, e
 		return SearchResponse{}, ErrInvalid
 	}
 	b, e := c.cached(ctx, "search", r, c.config.SearchTTL, func(ctx context.Context) ([]byte, error) {
-		payload, _ := json.Marshal(searchPayload(r))
-		raw, e := c.request(ctx, http.MethodPost, "/aramadetaylist", payload, nil)
+		raw, e := c.request(ctx, http.MethodGet, "/api/kararlar", nil, searchParams(r))
 		if e != nil {
 			return nil, e
 		}
@@ -156,7 +158,7 @@ func (c *Client) GetDecision(ctx context.Context, id string) (Document, error) {
 		return Document{}, ErrInvalid
 	}
 	b, e := c.cached(ctx, "document", id, c.config.DocumentTTL, func(ctx context.Context) ([]byte, error) {
-		raw, e := c.request(ctx, http.MethodGet, "/getDokuman", nil, url.Values{"id": {id}})
+		raw, e := c.request(ctx, http.MethodGet, "/api/kararlar/karar/"+id, nil, nil)
 		if e != nil {
 			return nil, e
 		}
@@ -165,7 +167,8 @@ func (c *Client) GetDecision(ctx context.Context, id string) (Document, error) {
 			return nil, e
 		}
 		var body string
-		if json.Unmarshal(root["data"], &body) != nil {
+		var returnedID string
+		if json.Unmarshal(root["id"], &returnedID) != nil || returnedID != id || json.Unmarshal(root["kvtcontent"], &body) != nil {
 			return nil, ErrSchema
 		}
 		text, md, e := CleanHTML(body)
@@ -188,7 +191,8 @@ func (c *Client) request(ctx context.Context, method, path string, body []byte, 
 	if c.origin != "" {
 		return nil, ErrInvalid
 	}
-	if path != "/aramadetaylist" && path != "/getDokuman" {
+	isDocument := strings.HasPrefix(path, "/api/kararlar/karar/") && idPattern.MatchString(strings.TrimPrefix(path, "/api/kararlar/karar/"))
+	if method != http.MethodGet || body != nil || (path != "/api/kararlar" && !isDocument) {
 		return nil, ErrInvalid
 	}
 	for attempt := 0; attempt <= c.config.MaxRetries; attempt++ {
@@ -218,11 +222,14 @@ func (c *Client) request(ctx context.Context, method, path string, body []byte, 
 			}
 			continue
 		}
-		if status == 404 && path == "/getDokuman" {
+		if status == 404 && isDocument {
 			return nil, ErrNotFound
 		}
 		if status == 401 || status == 403 || (status >= 300 && status < 400) {
 			return nil, ErrAccess
+		}
+		if status == http.StatusBadRequest {
+			return nil, ErrInvalid
 		}
 		if status != 200 {
 			return nil, ErrUnavailable
@@ -241,7 +248,7 @@ func (c *Client) request(ctx context.Context, method, path string, body []byte, 
 func (c *Client) attempt(ctx context.Context, method, path string, body []byte, params url.Values) (int, http.Header, []byte, error) {
 	origin := c.origin
 	if origin == "" {
-		origin = BaseURL
+		origin = APIOrigin
 	}
 	u := origin + path
 	if len(params) > 0 {
@@ -251,7 +258,7 @@ func (c *Client) attempt(ctx context.Context, method, path string, body []byte, 
 	if e != nil {
 		return 0, nil, nil, ErrInvalid
 	}
-	req.Header.Set("User-Agent", "yargitay-mcp/0.3.1 (+https://github.com/sakiphan/yargitay-mcp)")
+	req.Header.Set("User-Agent", "yargitay-mcp/0.3.3 (+https://github.com/sakiphan/yargitay-mcp)")
 	req.Header.Set("Accept", "application/json, text/html;q=0.9")
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
@@ -319,12 +326,12 @@ func parseSearch(raw []byte, r SearchRequest) (SearchResponse, error) {
 	if e != nil {
 		return SearchResponse{}, e
 	}
-	var data map[string]json.RawMessage
-	if json.Unmarshal(root["data"], &data) != nil || data == nil {
+	var rows []map[string]json.RawMessage
+	if json.Unmarshal(root["content"], &rows) != nil || rows == nil || len(rows) > *r.PageSize {
 		return SearchResponse{}, ErrSchema
 	}
-	var rows []map[string]json.RawMessage
-	if json.Unmarshal(data["data"], &rows) != nil || rows == nil || len(rows) > *r.PageSize {
+	var number, size *int
+	if json.Unmarshal(root["number"], &number) != nil || json.Unmarshal(root["size"], &size) != nil || number == nil || size == nil || *number != *r.Page-1 || *size != *r.PageSize {
 		return SearchResponse{}, ErrSchema
 	}
 	out := SearchResponse{Page: *r.Page, PageSize: *r.PageSize, Results: []Summary{}, Warnings: []Warning{}, Source: BaseURL, FetchedAt: time.Now().UTC()}
@@ -334,7 +341,7 @@ func parseSearch(raw []byte, r SearchRequest) (SearchResponse, error) {
 	if r.Query != nil {
 		out.QueryMode = "phrase"
 	}
-	if t, ok := data["recordsTotal"]; ok && string(t) != "null" {
+	if t, ok := root["totalElements"]; ok && string(t) != "null" {
 		var n int
 		if json.Unmarshal(t, &n) != nil || n < 0 {
 			return out, ErrSchema
@@ -350,22 +357,48 @@ func parseSearch(raw []byte, r SearchRequest) (SearchResponse, error) {
 			return out, ErrSchema
 		}
 		s := Summary{ID: id, SourceURL: sourceURL(id)}
-		for k, p := range map[string]**string{"daire": &s.Unit, "esasNo": &s.CaseNumber, "kararNo": &s.DecisionNumber, "kararTarihi": &s.DecisionDate} {
+		for k, p := range map[string]**string{"daireAdi": &s.Unit, "kararTarihi": &s.DecisionDate} {
 			*p, e = nullable(row, k)
 			if e != nil {
 				return out, e
 			}
 		}
 		if s.DecisionDate != nil {
-			d, e := time.Parse("02.01.2006", *s.DecisionDate)
+			d, e := time.Parse("2006-01-02", *s.DecisionDate)
 			if e != nil {
 				return out, ErrSchema
 			}
 			s.DecisionDate = ptr(d.Format("2006-01-02"))
 		}
+		s.CaseNumber, e = recordNumber(row, "dosyaYil", "dosyaSira")
+		if e != nil {
+			return out, e
+		}
+		s.DecisionNumber, e = recordNumber(row, "kararYil", "kararSira")
+		if e != nil {
+			return out, e
+		}
 		out.Results = append(out.Results, s)
 	}
 	return out, nil
+}
+
+// Never construct a case/decision number from partially missing metadata.
+func recordNumber(row map[string]json.RawMessage, yearKey, sequenceKey string) (*string, error) {
+	parts := make([]*int, 2)
+	for i, k := range []string{yearKey, sequenceKey} {
+		if raw, ok := row[k]; ok && string(raw) != "null" {
+			var n int
+			if json.Unmarshal(raw, &n) != nil || n < 0 {
+				return nil, ErrSchema
+			}
+			parts[i] = &n
+		}
+	}
+	if parts[0] == nil || parts[1] == nil {
+		return nil, nil
+	}
+	return ptr(fmt.Sprintf("%d/%d", *parts[0], *parts[1])), nil
 }
 
 // Probe runs only when the CLI explicitly opts in: one small search + at most one document, no retries.

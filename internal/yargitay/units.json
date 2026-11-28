@@ -1,512 +1,532 @@
 [
   {
-    "label": "Hukuk Genel Kurulu",
+    "label": "Büyük Genel Kurulu",
     "category": "boards",
-    "upstream_field": "birimYrgKurulDaire",
-    "upstream_value": "Hukuk Genel Kurulu",
+    "upstream_field": "daireIds",
+    "upstream_value": "4d2d4943-626b-431b-946a-e879e95c7903",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
+  },
+  {
+    "label": "Başkanlar Kurulu",
+    "category": "boards",
+    "upstream_field": "daireIds",
+    "upstream_value": "aa5fe3c3-eab0-4830-b5d0-01273bfa4f0f",
+    "observed": true,
+    "active": null,
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
+  },
+  {
+    "label": "Hukuk Genel Kurulu",
+    "category": "boards",
+    "upstream_field": "daireIds",
+    "upstream_value": "b1c3cd06-182e-4021-81b6-d6f5159d14bc",
+    "observed": true,
+    "active": null,
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
     "label": "Ceza Genel Kurulu",
     "category": "boards",
-    "upstream_field": "birimYrgKurulDaire",
-    "upstream_value": "Ceza Genel Kurulu",
+    "upstream_field": "daireIds",
+    "upstream_value": "34e6d9b7-ab57-4a3f-b922-526b7f4ffc46",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
-  },
-  {
-    "label": "Ceza Daireleri Başkanlar Kurulu",
-    "category": "boards",
-    "upstream_field": "birimYrgKurulDaire",
-    "upstream_value": "Ceza Daireleri Başkanlar Kurulu",
-    "observed": true,
-    "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
     "label": "Hukuk Daireleri Başkanlar Kurulu",
     "category": "boards",
-    "upstream_field": "birimYrgKurulDaire",
-    "upstream_value": "Hukuk Daireleri Başkanlar Kurulu",
+    "upstream_field": "daireIds",
+    "upstream_value": "3005689a-9b47-4178-bd5b-b7c8067c9f94",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
-    "label": "Büyük Genel Kurulu",
+    "label": "Ceza Daireleri Başkanlar Kurulu",
     "category": "boards",
-    "upstream_field": "birimYrgKurulDaire",
-    "upstream_value": "Büyük Genel Kurulu",
+    "upstream_field": "daireIds",
+    "upstream_value": "9420744b-0f89-4518-8a3f-ca30eba47b1a",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
+  },
+  {
+    "label": "Hukuk İşbölümü İnceleme Kurulu",
+    "category": "boards",
+    "upstream_field": "daireIds",
+    "upstream_value": "4976d126-f108-45a9-8c22-d81183199a45",
+    "observed": true,
+    "active": null,
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
     "label": "1. Hukuk Dairesi",
     "category": "civil",
-    "upstream_field": "birimYrgHukukDaire",
-    "upstream_value": "1. Hukuk Dairesi",
+    "upstream_field": "daireIds",
+    "upstream_value": "b25a098e-94b4-465e-a648-e592c6d132ff",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
     "label": "2. Hukuk Dairesi",
     "category": "civil",
-    "upstream_field": "birimYrgHukukDaire",
-    "upstream_value": "2. Hukuk Dairesi",
+    "upstream_field": "daireIds",
+    "upstream_value": "65601b7d-cd48-4f12-8efe-3631ed89e313",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
     "label": "3. Hukuk Dairesi",
     "category": "civil",
-    "upstream_field": "birimYrgHukukDaire",
-    "upstream_value": "3. Hukuk Dairesi",
+    "upstream_field": "daireIds",
+    "upstream_value": "f3ee8120-e248-49e6-ab86-92d8aeed7ed5",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
     "label": "4. Hukuk Dairesi",
     "category": "civil",
-    "upstream_field": "birimYrgHukukDaire",
-    "upstream_value": "4. Hukuk Dairesi",
+    "upstream_field": "daireIds",
+    "upstream_value": "6a5b42ad-cdf7-4381-b108-db0d2fb76f4a",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
     "label": "5. Hukuk Dairesi",
     "category": "civil",
-    "upstream_field": "birimYrgHukukDaire",
-    "upstream_value": "5. Hukuk Dairesi",
+    "upstream_field": "daireIds",
+    "upstream_value": "0ad482e6-d783-42be-93b4-5dab34766e0d",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
     "label": "6. Hukuk Dairesi",
     "category": "civil",
-    "upstream_field": "birimYrgHukukDaire",
-    "upstream_value": "6. Hukuk Dairesi",
+    "upstream_field": "daireIds",
+    "upstream_value": "b851d749-232c-4ce6-8859-564cf9fa92cd",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
     "label": "7. Hukuk Dairesi",
     "category": "civil",
-    "upstream_field": "birimYrgHukukDaire",
-    "upstream_value": "7. Hukuk Dairesi",
+    "upstream_field": "daireIds",
+    "upstream_value": "9d42e5c1-ef58-47a0-9024-ba7a9b43a48b",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
     "label": "8. Hukuk Dairesi",
     "category": "civil",
-    "upstream_field": "birimYrgHukukDaire",
-    "upstream_value": "8. Hukuk Dairesi",
+    "upstream_field": "daireIds",
+    "upstream_value": "85fe2c19-9d25-4eca-a53e-d089d707e1f7",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
     "label": "9. Hukuk Dairesi",
     "category": "civil",
-    "upstream_field": "birimYrgHukukDaire",
-    "upstream_value": "9. Hukuk Dairesi",
+    "upstream_field": "daireIds",
+    "upstream_value": "a2691887-8ff0-40be-aef7-13e3728c7665",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
     "label": "10. Hukuk Dairesi",
     "category": "civil",
-    "upstream_field": "birimYrgHukukDaire",
-    "upstream_value": "10. Hukuk Dairesi",
+    "upstream_field": "daireIds",
+    "upstream_value": "61cef3b1-e1ec-4c5c-b64d-985c1bdf1580",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
     "label": "11. Hukuk Dairesi",
     "category": "civil",
-    "upstream_field": "birimYrgHukukDaire",
-    "upstream_value": "11. Hukuk Dairesi",
+    "upstream_field": "daireIds",
+    "upstream_value": "0c64b2fe-e23c-436f-a709-045812a6a3dd",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
     "label": "12. Hukuk Dairesi",
     "category": "civil",
-    "upstream_field": "birimYrgHukukDaire",
-    "upstream_value": "12. Hukuk Dairesi",
+    "upstream_field": "daireIds",
+    "upstream_value": "1a15b149-169d-49e4-be39-5738a6945384",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
-  },
-  {
-    "label": "13. Hukuk Dairesi",
-    "category": "civil",
-    "upstream_field": "birimYrgHukukDaire",
-    "upstream_value": "13. Hukuk Dairesi",
-    "observed": true,
-    "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
-  },
-  {
-    "label": "14. Hukuk Dairesi",
-    "category": "civil",
-    "upstream_field": "birimYrgHukukDaire",
-    "upstream_value": "14. Hukuk Dairesi",
-    "observed": true,
-    "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
-  },
-  {
-    "label": "15. Hukuk Dairesi",
-    "category": "civil",
-    "upstream_field": "birimYrgHukukDaire",
-    "upstream_value": "15. Hukuk Dairesi",
-    "observed": true,
-    "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
-  },
-  {
-    "label": "16. Hukuk Dairesi",
-    "category": "civil",
-    "upstream_field": "birimYrgHukukDaire",
-    "upstream_value": "16. Hukuk Dairesi",
-    "observed": true,
-    "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
-  },
-  {
-    "label": "17. Hukuk Dairesi",
-    "category": "civil",
-    "upstream_field": "birimYrgHukukDaire",
-    "upstream_value": "17. Hukuk Dairesi",
-    "observed": true,
-    "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
-  },
-  {
-    "label": "18. Hukuk Dairesi",
-    "category": "civil",
-    "upstream_field": "birimYrgHukukDaire",
-    "upstream_value": "18. Hukuk Dairesi",
-    "observed": true,
-    "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
-  },
-  {
-    "label": "19. Hukuk Dairesi",
-    "category": "civil",
-    "upstream_field": "birimYrgHukukDaire",
-    "upstream_value": "19. Hukuk Dairesi",
-    "observed": true,
-    "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
-  },
-  {
-    "label": "20. Hukuk Dairesi",
-    "category": "civil",
-    "upstream_field": "birimYrgHukukDaire",
-    "upstream_value": "20. Hukuk Dairesi",
-    "observed": true,
-    "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
-  },
-  {
-    "label": "21. Hukuk Dairesi",
-    "category": "civil",
-    "upstream_field": "birimYrgHukukDaire",
-    "upstream_value": "21. Hukuk Dairesi",
-    "observed": true,
-    "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
-  },
-  {
-    "label": "22. Hukuk Dairesi",
-    "category": "civil",
-    "upstream_field": "birimYrgHukukDaire",
-    "upstream_value": "22. Hukuk Dairesi",
-    "observed": true,
-    "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
-  },
-  {
-    "label": "23. Hukuk Dairesi",
-    "category": "civil",
-    "upstream_field": "birimYrgHukukDaire",
-    "upstream_value": "23. Hukuk Dairesi",
-    "observed": true,
-    "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
     "label": "1. Ceza Dairesi",
     "category": "criminal",
-    "upstream_field": "birimYrgCezaDaire",
-    "upstream_value": "1. Ceza Dairesi",
+    "upstream_field": "daireIds",
+    "upstream_value": "0176d9bc-0577-495d-8ac8-4a1c6d6406df",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
     "label": "2. Ceza Dairesi",
     "category": "criminal",
-    "upstream_field": "birimYrgCezaDaire",
-    "upstream_value": "2. Ceza Dairesi",
+    "upstream_field": "daireIds",
+    "upstream_value": "9a6722b9-2e7a-4095-8960-408f4b4c3b8c",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
     "label": "3. Ceza Dairesi",
     "category": "criminal",
-    "upstream_field": "birimYrgCezaDaire",
-    "upstream_value": "3. Ceza Dairesi",
+    "upstream_field": "daireIds",
+    "upstream_value": "fe95cb4e-db7d-4d03-8612-106be66841ab",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
     "label": "4. Ceza Dairesi",
     "category": "criminal",
-    "upstream_field": "birimYrgCezaDaire",
-    "upstream_value": "4. Ceza Dairesi",
+    "upstream_field": "daireIds",
+    "upstream_value": "a7b8fd04-65fe-4c3c-99be-7e3358e92dff",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
     "label": "5. Ceza Dairesi",
     "category": "criminal",
-    "upstream_field": "birimYrgCezaDaire",
-    "upstream_value": "5. Ceza Dairesi",
+    "upstream_field": "daireIds",
+    "upstream_value": "660e694f-f0d5-474c-bc00-8393936b6e22",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
     "label": "6. Ceza Dairesi",
     "category": "criminal",
-    "upstream_field": "birimYrgCezaDaire",
-    "upstream_value": "6. Ceza Dairesi",
+    "upstream_field": "daireIds",
+    "upstream_value": "8d695dcf-5aa0-416a-887f-fef5f82bbcab",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
     "label": "7. Ceza Dairesi",
     "category": "criminal",
-    "upstream_field": "birimYrgCezaDaire",
-    "upstream_value": "7. Ceza Dairesi",
+    "upstream_field": "daireIds",
+    "upstream_value": "0423961b-90b9-4d73-a6ed-104ea15f7f8a",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
     "label": "8. Ceza Dairesi",
     "category": "criminal",
-    "upstream_field": "birimYrgCezaDaire",
-    "upstream_value": "8. Ceza Dairesi",
+    "upstream_field": "daireIds",
+    "upstream_value": "878d2b74-208e-4e63-ba61-bad0d0883b44",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
     "label": "9. Ceza Dairesi",
     "category": "criminal",
-    "upstream_field": "birimYrgCezaDaire",
-    "upstream_value": "9. Ceza Dairesi",
+    "upstream_field": "daireIds",
+    "upstream_value": "e821ef7d-58d4-450a-89e1-b8ce385dd07d",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
     "label": "10. Ceza Dairesi",
     "category": "criminal",
-    "upstream_field": "birimYrgCezaDaire",
-    "upstream_value": "10. Ceza Dairesi",
+    "upstream_field": "daireIds",
+    "upstream_value": "ec0f1632-9dad-4bce-abc3-0bc3fe1eabd0",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
     "label": "11. Ceza Dairesi",
     "category": "criminal",
-    "upstream_field": "birimYrgCezaDaire",
-    "upstream_value": "11. Ceza Dairesi",
+    "upstream_field": "daireIds",
+    "upstream_value": "137f069c-5602-4451-bdd0-1f71fdcb5d99",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
     "label": "12. Ceza Dairesi",
     "category": "criminal",
-    "upstream_field": "birimYrgCezaDaire",
-    "upstream_value": "12. Ceza Dairesi",
+    "upstream_field": "daireIds",
+    "upstream_value": "2e577ba9-3eb4-49da-828d-3cccbcf932ea",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
-    "label": "13. Ceza Dairesi",
-    "category": "criminal",
-    "upstream_field": "birimYrgCezaDaire",
-    "upstream_value": "13. Ceza Dairesi",
+    "label": "(Kapatılan) 13. Hukuk Dairesi",
+    "category": "civil",
+    "upstream_field": "daireIds",
+    "upstream_value": "86da5229-7fb8-4af7-b5a7-b11c038818cd",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
-    "label": "14. Ceza Dairesi",
-    "category": "criminal",
-    "upstream_field": "birimYrgCezaDaire",
-    "upstream_value": "14. Ceza Dairesi",
+    "label": "(Kapatılan)14. Hukuk Dairesi",
+    "category": "civil",
+    "upstream_field": "daireIds",
+    "upstream_value": "768b10a5-2a55-47f1-bc7e-229fe1a540f8",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
-    "label": "15. Ceza Dairesi",
-    "category": "criminal",
-    "upstream_field": "birimYrgCezaDaire",
-    "upstream_value": "15. Ceza Dairesi",
+    "label": "(Kapatılan)15. Hukuk Dairesi",
+    "category": "civil",
+    "upstream_field": "daireIds",
+    "upstream_value": "2c3c42d8-81d5-44e3-9030-430eaf755286",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
-    "label": "16. Ceza Dairesi",
-    "category": "criminal",
-    "upstream_field": "birimYrgCezaDaire",
-    "upstream_value": "16. Ceza Dairesi",
+    "label": "(Kapatılan)16. Hukuk Dairesi",
+    "category": "civil",
+    "upstream_field": "daireIds",
+    "upstream_value": "c3dfdac0-b089-428a-878e-9ac9cc531f6a",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
-    "label": "17. Ceza Dairesi",
-    "category": "criminal",
-    "upstream_field": "birimYrgCezaDaire",
-    "upstream_value": "17. Ceza Dairesi",
+    "label": "(Kapatılan)17. Hukuk Dairesi",
+    "category": "civil",
+    "upstream_field": "daireIds",
+    "upstream_value": "bb551148-bd6e-42da-9720-8dca09371e20",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
-    "label": "18. Ceza Dairesi",
-    "category": "criminal",
-    "upstream_field": "birimYrgCezaDaire",
-    "upstream_value": "18. Ceza Dairesi",
+    "label": "(Kapatılan) 18. Hukuk Dairesi",
+    "category": "civil",
+    "upstream_field": "daireIds",
+    "upstream_value": "3f6f3bbe-74fa-4be6-840e-8c724ddf59c0",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
-    "label": "19. Ceza Dairesi",
-    "category": "criminal",
-    "upstream_field": "birimYrgCezaDaire",
-    "upstream_value": "19. Ceza Dairesi",
+    "label": "(Kapatılan)19. Hukuk Dairesi",
+    "category": "civil",
+    "upstream_field": "daireIds",
+    "upstream_value": "e99c6353-9ebb-492c-bafc-66ef81b7fe8e",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
-    "label": "20. Ceza Dairesi",
-    "category": "criminal",
-    "upstream_field": "birimYrgCezaDaire",
-    "upstream_value": "20. Ceza Dairesi",
+    "label": "(Kapatılan)20. Hukuk Dairesi",
+    "category": "civil",
+    "upstream_field": "daireIds",
+    "upstream_value": "aaed5bc3-f3a4-4185-a37b-0cdbd0dea896",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
-    "label": "21. Ceza Dairesi",
-    "category": "criminal",
-    "upstream_field": "birimYrgCezaDaire",
-    "upstream_value": "21. Ceza Dairesi",
+    "label": "(Kapatılan)21. Hukuk Dairesi",
+    "category": "civil",
+    "upstream_field": "daireIds",
+    "upstream_value": "4f7f6042-fd6c-4d79-98cc-7ba6916b0b2d",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
-    "label": "22. Ceza Dairesi",
-    "category": "criminal",
-    "upstream_field": "birimYrgCezaDaire",
-    "upstream_value": "22. Ceza Dairesi",
+    "label": "(Kapatılan)22. Hukuk Dairesi",
+    "category": "civil",
+    "upstream_field": "daireIds",
+    "upstream_value": "a5f9d8d5-3169-4839-a351-14582ee2e958",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   },
   {
-    "label": "23. Ceza Dairesi",
-    "category": "criminal",
-    "upstream_field": "birimYrgCezaDaire",
-    "upstream_value": "23. Ceza Dairesi",
+    "label": "(Kapatılan)23. Hukuk Dairesi",
+    "category": "civil",
+    "upstream_field": "daireIds",
+    "upstream_value": "70b341f9-59a8-4e82-b5bf-77e7a6b87f4c",
     "observed": true,
     "active": null,
-    "source": "https://karararama.yargitay.gov.tr/",
-    "last_verified_at": "2026-09-09T12:07:49.355667+00:00"
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
+  },
+  {
+    "label": "(Kapatılan)13. Ceza Dairesi",
+    "category": "criminal",
+    "upstream_field": "daireIds",
+    "upstream_value": "8e1ab6c0-f3e3-4af9-af0f-3c7d42229902",
+    "observed": true,
+    "active": null,
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
+  },
+  {
+    "label": "(Kapatılan)14. Ceza Dairesi",
+    "category": "criminal",
+    "upstream_field": "daireIds",
+    "upstream_value": "6fe41afb-765f-4bf1-ac2a-7aa412cc0201",
+    "observed": true,
+    "active": null,
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
+  },
+  {
+    "label": "(Kapatılan)15. Ceza Dairesi",
+    "category": "criminal",
+    "upstream_field": "daireIds",
+    "upstream_value": "ac731a61-355d-4d44-8d6f-8b94a5064bb8",
+    "observed": true,
+    "active": null,
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
+  },
+  {
+    "label": "(Kapatılan)16. Ceza Dairesi",
+    "category": "criminal",
+    "upstream_field": "daireIds",
+    "upstream_value": "6f5d6d86-92b3-4dd4-8b79-537f3b0c037c",
+    "observed": true,
+    "active": null,
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
+  },
+  {
+    "label": "(Kapatılan)17. Ceza Dairesi",
+    "category": "criminal",
+    "upstream_field": "daireIds",
+    "upstream_value": "b9c26421-1147-4292-81c1-a0ca80662fce",
+    "observed": true,
+    "active": null,
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
+  },
+  {
+    "label": "(Kapatılan)18. Ceza Dairesi",
+    "category": "criminal",
+    "upstream_field": "daireIds",
+    "upstream_value": "9075aa61-5fd0-4260-b677-c1f035d08b0b",
+    "observed": true,
+    "active": null,
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
+  },
+  {
+    "label": "(Kapatılan)19. Ceza Dairesi",
+    "category": "criminal",
+    "upstream_field": "daireIds",
+    "upstream_value": "99271925-1dbb-4ef6-afcb-eebabdcfefec",
+    "observed": true,
+    "active": null,
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
+  },
+  {
+    "label": "(Kapatılan)20. Ceza Dairesi",
+    "category": "criminal",
+    "upstream_field": "daireIds",
+    "upstream_value": "9a162122-f10c-4a41-93ec-3b6c0016f43f",
+    "observed": true,
+    "active": null,
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
+  },
+  {
+    "label": "(Kapatılan)21. Ceza Dairesi",
+    "category": "criminal",
+    "upstream_field": "daireIds",
+    "upstream_value": "18641bac-7bd5-4f4c-be36-f71885586876",
+    "observed": true,
+    "active": null,
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
+  },
+  {
+    "label": "(Kapatılan)22. Ceza Dairesi",
+    "category": "criminal",
+    "upstream_field": "daireIds",
+    "upstream_value": "01c74b5d-5912-4060-8c0d-21ee9c411fc5",
+    "observed": true,
+    "active": null,
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
+  },
+  {
+    "label": "(Kapatılan) 23. Ceza Dairesi",
+    "category": "criminal",
+    "upstream_field": "daireIds",
+    "upstream_value": "a2b83160-a08e-4409-9952-629847687e00",
+    "observed": true,
+    "active": null,
+    "source": "https://karararama-services.yargitay.gov.tr/api/daireler/all",
+    "last_verified_at": "2026-11-28"
   }
 ]

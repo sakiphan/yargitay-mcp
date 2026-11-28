@@ -4,6 +4,7 @@ package yargitay
 import (
 	_ "embed"
 	"encoding/json"
+	"strings"
 )
 
 //go:embed units.json
@@ -38,7 +39,7 @@ func Units(category string) (UnitResponse, error) {
 	if err := json.Unmarshal(unitsJSON, &all); err != nil {
 		return UnitResponse{}, ErrSchema
 	}
-	result := UnitResponse{Units: []Unit{}, Warnings: []Warning{{"activity_unverified", "Formda görünmek güncel aktif daire statüsünü doğrulamaz."}}}
+	result := UnitResponse{Units: []Unit{}, Warnings: []Warning{{"activity_unverified", "Katalogda görünmek güncel aktif daire statüsünü doğrulamaz."}}}
 	for _, u := range all {
 		if category == "all" || category == u.Category {
 			result.Units = append(result.Units, u)
@@ -49,7 +50,7 @@ func Units(category string) (UnitResponse, error) {
 func FindUnit(label string) (Unit, bool) {
 	all, _ := Units("all")
 	for _, u := range all.Units {
-		if label == u.Label {
+		if label == u.Label || label == strings.TrimSpace(strings.TrimPrefix(u.Label, "(Kapatılan)")) {
 			return u, true
 		}
 	}

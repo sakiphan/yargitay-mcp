@@ -1,4 +1,36 @@
-# Doğrulama — 13 Eylül 2026
+# Doğrulama — 28 Kasım 2026
+
+## 0.3.3 — yeni Yargıtay API’si
+
+- 25 Kasım’da açılan resmî portalın JavaScript istemcisinden yeni sabit origin
+  `https://karararama-services.yargitay.gov.tr` ve GET sözleşmeleri doğrulandı.
+  Eski `/aramadetaylist`, JSON yerine portalın HTML kabuğunu döndürüyordu.
+- Arama `/api/kararlar`, belge `/api/kararlar/karar/{UUID}` kullanır. Sayfa
+  numarası 1 tabanlı MCP’den 0 tabanlı API’ye çevrilir; yanıt sayfa/boyut bilgisi
+  istekle eşleşmezse sonuç kabul edilmez. Eski sayısal belge kimlikleri reddedilir.
+- 53 katalog seçeneği resmî `/api/daireler/all` yanıtından güncellendi;
+  aktiflik iddiası yoktur. Eski kapatılmış daire adları aynı yeni UUID’ye eşlenir.
+- Go istemcisinin `probe --live` çağrısı bir arama ve ilk belgeyle geçti:
+  1 sonuç, 1.822 karakter, ifade varlığı doğrulandı. Metin kaydedilmedi.
+- `RUN_LIVE_TESTS=1 GOPROXY=off go test ./internal/yargitay -run '^TestPortalLive$' -v -count=1`
+  dört sınırlı çağrıyla geçti: daire/tarih filtreli ilk sayfa, tam belge ve ifade,
+  farklı sonuç döndüren ikinci sayfa, aynı belgeyi döndüren kesin
+  daire/esas yılı ve numarası/karar yılı ve numarası/tarih araması.
+  Bu test açık opt-in gerektirir; CI ortamında atlanır. Ortak 3 saniye aralık,
+  tek eşzamanlı istek, TLS ve yanıt sınırları korunur; tekrar/crawling yoktur.
+- Sentetik regresyonlar yeni JSON sözleşmesini, eksik metadata, UUID ve
+  belge kimliği eşleşmesini, desteklenmeyen sıralama/uzun sorgu reddini,
+  yanlış sayfa bilgisini ve tek çağrı/tek sayfa sınırını kapsar.
+- `make check` geçti: gofmt, go vet, tüm çevrimdışı Go/race testleri,
+  npm sözdizimi kontrolü ve 19 npm testi. Altı platform binary’si derlendi;
+  tarball içerik/sürüm ve altı binary hash kontrolü geçti. macOS arm64’te
+  gerçek paketlenmiş offline npx → Go → MCP testi 0.3.3 sürümü, dokuz araç,
+  53 birim, temiz JSON-RPC stdout ve kapanışı doğruladı. Linux/Windows
+  binary’leri bu yerel oturumda çalıştırılmadı.
+- Canlı örnekler hukuki uygunluğu, bütün arşivin eksiksizliğini veya tüm
+  sorgulardaki kaynak davranışını doğrulamaz. Diğer mahkeme adaptörleri bu
+  sürümde değiştirilmedi; bunlar için yeni canlı başarı iddiası yoktur.
+
 
 ## 0.3.2 — kapsamlı Yargıtay araması
 

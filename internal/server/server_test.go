@@ -20,14 +20,14 @@ func (s *fakeSource) Search(_ context.Context, r yargitay.SearchRequest) (yargit
 		return yargitay.SearchResponse{}, e
 	}
 	s.calls.Add(1)
-	return yargitay.SearchResponse{Page: 1, PageSize: 10, Results: []yargitay.Summary{{ID: "123", SourceURL: yargitay.BaseURL + "/getDokuman?id=123"}}, Warnings: []yargitay.Warning{}, Source: yargitay.BaseURL, FetchedAt: time.Now().UTC()}, nil
+	return yargitay.SearchResponse{Page: 1, PageSize: 10, Results: []yargitay.Summary{{ID: "00000000-0000-4000-8000-000000000001", SourceURL: yargitay.BaseURL + "/kararlar/00000000-0000-4000-8000-000000000001"}}, Warnings: []yargitay.Warning{}, Source: yargitay.BaseURL, FetchedAt: time.Now().UTC()}, nil
 }
 func (s *fakeSource) GetDecision(_ context.Context, id string) (yargitay.Document, error) {
 	s.calls.Add(1)
 	if id == "404" {
 		return yargitay.Document{}, yargitay.ErrNotFound
 	}
-	return yargitay.Document{ID: id, Text: "Sentetik <script>alert(1)</script> karar 😀.", Markdown: "Sentetik karar 😀.", SourceURL: yargitay.BaseURL + "/getDokuman?id=" + id, FetchedAt: time.Now().UTC()}, nil
+	return yargitay.Document{ID: id, Text: "Sentetik <script>alert(1)</script> karar 😀.", Markdown: "Sentetik karar 😀.", SourceURL: yargitay.BaseURL + "/kararlar/" + id, FetchedAt: time.Now().UTC()}, nil
 }
 
 func TestToolsSchemaAndStructuredOutput(t *testing.T) {
@@ -66,14 +66,14 @@ func TestToolsSchemaAndStructuredOutput(t *testing.T) {
 	}
 	b, _ := json.Marshal(u.StructuredContent)
 	var units yargitay.UnitResponse
-	if json.Unmarshal(b, &units) != nil || len(units.Units) != 51 {
+	if json.Unmarshal(b, &units) != nil || len(units.Units) != 53 {
 		t.Fatal(string(b))
 	}
 	r, e := cs.CallTool(ctx, &mcp.CallToolParams{Name: "search_yargitay_decisions", Arguments: map[string]any{"query": "çalışma"}})
 	if e != nil || r.IsError {
 		t.Fatal(r, e)
 	}
-	d, e := cs.CallTool(ctx, &mcp.CallToolParams{Name: "get_yargitay_decision", Arguments: map[string]any{"document_id": "123", "max_chars": 3}})
+	d, e := cs.CallTool(ctx, &mcp.CallToolParams{Name: "get_yargitay_decision", Arguments: map[string]any{"document_id": "00000000-0000-4000-8000-000000000001", "max_chars": 3}})
 	if e != nil || d.IsError {
 		t.Fatal(d, e)
 	}

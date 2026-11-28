@@ -58,18 +58,19 @@ try {
   await Promise.race([timeout, (async () => {
     const init = await request(1, 'initialize', { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'offline-npx-smoke', version: '1.0.0' } });
     assert.ok(init.serverInfo);
+    assert.equal(init.serverInfo.version, pkg.version);
     child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
     const listing = await request(2, 'tools/list');
     assert.deepEqual(listing.tools.map(tool => tool.name).sort(), ['get_aihm_decision', 'get_aym_decision', 'get_danistay_decision', 'get_yargitay_decision', 'list_yargitay_units', 'search_aihm_decisions', 'search_aym_decisions', 'search_danistay_decisions', 'search_yargitay_decisions']);
     const units = await request(3, 'tools/call', { name: 'list_yargitay_units', arguments: {} });
     assert.ok(!units.isError);
     const data = units.structuredContent ?? JSON.parse(units.content.find(item => item.type === 'text').text);
-    assert.equal(data.units.length, 51);
+    assert.equal(data.units.length, 53);
     child.stdin.end();
     assert.equal(await exited, 0, stderr);
     if (protocolError) throw protocolError;
   })()]);
-  console.log('Offline packed npx smoke passed: initialize, nine tools, 51 units, clean stdout and exit.');
+  console.log('Offline packed npx smoke passed: initialize, nine tools, 53 units, clean stdout and exit.');
 } finally {
   clearTimeout(deadline);
   if (child && child.exitCode === null) { child.stdin.end(); child.kill('SIGTERM'); }

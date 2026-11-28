@@ -10,6 +10,8 @@ import (
 )
 
 const BaseURL = "https://karararama.yargitay.gov.tr"
+const APIOrigin = "https://karararama-services.yargitay.gov.tr"
+const DocumentIDPattern = `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`
 
 var (
 	ErrInvalid     = errors.New("Geçersiz istek; filtreleri, tarihleri, kimliği ve sınırları kontrol edin.")
@@ -22,7 +24,7 @@ var (
 	ErrRate        = errors.New("Kaynak hız sınırı uyguladı; daha sonra yeniden deneyin.")
 	ErrNotFound    = errors.New("Karar kaynağında belge bulunamadı.")
 	ErrChanged     = errors.New("Karar içeriği veya çıktı formatı değişti; offset=0 ile baştan başlayın.")
-	idPattern      = regexp.MustCompile(`^[0-9]{1,32}$`)
+	idPattern      = regexp.MustCompile(DocumentIDPattern)
 	hashPattern    = regexp.MustCompile(`^[a-f0-9]{64}$`)
 )
 
@@ -37,8 +39,8 @@ type SearchRequest struct {
 	DecisionTo    *int    `json:"decision_number_to,omitempty"`
 	DateFrom      *string `json:"decision_date_from,omitempty" jsonschema:"YYYY-MM-DD"`
 	DateTo        *string `json:"decision_date_to,omitempty" jsonschema:"YYYY-MM-DD"`
-	SortBy        *string `json:"sort_by,omitempty" jsonschema:"decision_date (varsayılan), case_number veya decision_number"`
-	SortDirection *string `json:"sort_direction,omitempty" jsonschema:"desc (varsayılan) veya asc"`
+	SortBy        *string `json:"sort_by,omitempty" jsonschema:"decision_date (varsayılan) veya relevance; yeni portal esas/karar numarası sıralamasını desteklemez"`
+	SortDirection *string `json:"sort_direction,omitempty" jsonschema:"Yalnızca desc (varsayılan)"`
 	Page          *int    `json:"page,omitempty" jsonschema:"1-1000; varsayılan 1; yalnızca tek sayfa"`
 	PageSize      *int    `json:"page_size,omitempty" jsonschema:"1-20; varsayılan 10"`
 }
@@ -74,7 +76,8 @@ func (r *SearchRequest) Normalize() error {
 		}
 		q = strings.Join(strings.Fields(q), " ")
 		// Do not let input break out of the quoted literal expression.
-		if strings.ContainsAny(q, "\"\\“”") || utf8.RuneCountInString(q) < 3 || utf8.RuneCountInString(q) > 1000 {
+		// The official portal limits the transmitted expression to 250 characters and 30 words.
+		if strings.ContainsAny(q, "\"\\“”") || utf8.RuneCountInString(q) < 3 || utf8.RuneCountInString(q) > 248 || len(strings.Fields(q)) > 30 {
 			return ErrInvalid
 		}
 		r.Query = &q
@@ -125,11 +128,11 @@ func (r *SearchRequest) Normalize() error {
 	if r.SortDirection == nil {
 		r.SortDirection = ptr("desc")
 	}
-	if *r.SortBy != "decision_date" && *r.SortBy != "case_number" && *r.SortBy != "decision_number" {
-		return ErrInvalid
+	if *r.SortBy != "decision_date" && *r.SortBy != "relevance" {
+		return errors.New("Yeni Yargıtay portalında sort_by yalnızca decision_date veya relevance olabilir.")
 	}
-	if *r.SortDirection != "asc" && *r.SortDirection != "desc" {
-		return ErrInvalid
+	if *r.SortDirection != "desc" {
+		return errors.New("Yeni Yargıtay portalında yalnızca sort_direction=desc desteklenir.")
 	}
 	return nil
 }
@@ -162,7 +165,7 @@ type SearchResponse struct {
 	FetchedAt        time.Time       `json:"fetched_at"`
 }
 type DocumentRequest struct {
-	DocumentID   string  `json:"document_id" jsonschema:"Aramadan dönen sayısal kimlik; 1-32 rakam"`
+	DocumentID   string  `json:"document_id" jsonschema:"Yeni aramadan dönen UUID; eski sayısal kimlikler için yeniden arayın"`
 	Offset       *int    `json:"offset,omitempty" jsonschema:"Unicode kod noktası indeksi; varsayılan 0"`
 	MaxChars     *int    `json:"max_chars,omitempty" jsonschema:"1-100000; varsayılan 30000"`
 	OutputFormat *string `json:"output_format,omitempty" jsonschema:"markdown (varsayılan) veya text"`

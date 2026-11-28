@@ -26,7 +26,7 @@ func New(source Source, version string, viewURL func(string) *string) *mcp.Serve
 	annotation := func(open bool) *mcp.ToolAnnotations {
 		return &mcp.ToolAnnotations{ReadOnlyHint: true, DestructiveHint: boolPtr(false), IdempotentHint: true, OpenWorldHint: boolPtr(open)}
 	}
-	mcp.AddTool(s, &mcp.Tool{Name: "search_yargitay_decisions", Description: "Yargıtay kararlarında düz metin ifadeyi otomatik çift tırnakla ve metadata ile tek sayfada ara. query için soruyu ayırt eden tek doğal ifade verin; gelişmiş sorgu/semantik arama yoktur. En az bir filtre gerekir; birimleri list_yargitay_units ile alın. relevance_checked=false: aday sonuçlar. source_url ham JSON/XML olabilir." + searchReviewInstructions, Annotations: annotation(true), InputSchema: searchSchema()}, func(ctx context.Context, _ *mcp.CallToolRequest, r yargitay.SearchRequest) (*mcp.CallToolResult, yargitay.SearchResponse, error) {
+	mcp.AddTool(s, &mcp.Tool{Name: "search_yargitay_decisions", Description: "Yargıtay kararlarında düz metin ifadeyi otomatik çift tırnakla ve metadata ile tek sayfada ara. query için soruyu ayırt eden tek doğal ifade verin; gelişmiş sorgu/semantik arama yoktur. En az bir filtre gerekir; birimleri list_yargitay_units ile alın. relevance_checked=false: aday sonuçlar. source_url resmî portalın karar sayfasıdır." + searchReviewInstructions, Annotations: annotation(true), InputSchema: searchSchema()}, func(ctx context.Context, _ *mcp.CallToolRequest, r yargitay.SearchRequest) (*mcp.CallToolResult, yargitay.SearchResponse, error) {
 		out, e := source.Search(ctx, r)
 		if e != nil {
 			return nil, out, e
@@ -49,7 +49,7 @@ func New(source Source, version string, viewURL func(string) *string) *mcp.Serve
 		out.ViewURL = viewURL(r.DocumentID)
 		return nil, out, e
 	})
-	mcp.AddTool(s, &mcp.Tool{Name: "list_yargitay_units", Description: "Paketlenmiş 51 resmî form seçeneğini ağ isteği yapmadan listele. observed formda görülmeyi belirtir; active=null güncel faaliyetin doğrulanmadığı anlamına gelir.", Annotations: annotation(false), InputSchema: objectSchema(map[string]any{"category": enum("all", "boards", "civil", "criminal")})}, func(_ context.Context, _ *mcp.CallToolRequest, r yargitay.UnitRequest) (*mcp.CallToolResult, yargitay.UnitResponse, error) {
+	mcp.AddTool(s, &mcp.Tool{Name: "list_yargitay_units", Description: "Paketlenmiş 53 resmî katalog seçeneğini ağ isteği yapmadan listele. observed katalogda görülmeyi belirtir; active=null güncel faaliyetin doğrulanmadığı anlamına gelir.", Annotations: annotation(false), InputSchema: objectSchema(map[string]any{"category": enum("all", "boards", "civil", "criminal")})}, func(_ context.Context, _ *mcp.CallToolRequest, r yargitay.UnitRequest) (*mcp.CallToolResult, yargitay.UnitResponse, error) {
 		category := "all"
 		if r.Category != nil {
 			category = *r.Category

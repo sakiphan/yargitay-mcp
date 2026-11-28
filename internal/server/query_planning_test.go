@@ -145,7 +145,7 @@ func (s *pagedPlanningSource) Search(_ context.Context, r yargitay.SearchRequest
 	rows := []yargitay.Summary{}
 	page, pageSize := *r.Page, *r.PageSize
 	for i := (page-1)*pageSize + 1; i <= page*pageSize && i <= total; i++ {
-		rows = append(rows, yargitay.Summary{ID: fmt.Sprint(i)})
+		rows = append(rows, yargitay.Summary{ID: fmt.Sprintf("00000000-0000-4000-8000-%012d", i)})
 	}
 	return yargitay.SearchResponse{Filters: r, Total: &total, Page: *r.Page, PageSize: *r.PageSize, Results: rows}, nil
 }
@@ -186,7 +186,7 @@ func TestExplicitPageCallsRemainSinglePageAndAllowMoreThanThreeDocuments(t *test
 		}
 	}
 	for id := 1; id <= 4; id++ {
-		result, err := cs.CallTool(ctx, &mcp.CallToolParams{Name: "get_yargitay_decision", Arguments: map[string]any{"document_id": fmt.Sprint(id)}})
+		result, err := cs.CallTool(ctx, &mcp.CallToolParams{Name: "get_yargitay_decision", Arguments: map[string]any{"document_id": fmt.Sprintf("00000000-0000-4000-8000-%012d", id)}})
 		if err != nil || result.IsError {
 			t.Fatal("document review capped", id, err)
 		}

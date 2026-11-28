@@ -21,7 +21,7 @@ func TestLiteralPhraseNormalization(t *testing.T) {
 		if err := r.Normalize(); err != nil {
 			t.Fatal("not idempotent", err)
 		}
-		if got := searchPayload(r)["data"].(map[string]any)["arananKelime"]; got != `"fazla çalışma"` {
+		if got := searchParams(r).Get("searchText"); got != `"fazla çalışma"` {
 			t.Fatal("unquoted or double-quoted phrase")
 		}
 	}
@@ -37,17 +37,13 @@ func TestSearchUsesPhraseWithoutAutomaticallyFetchingDocuments(t *testing.T) {
 	calls := 0
 	c := testClient(t, func(r *http.Request) (*http.Response, error) {
 		calls++
-		if r.URL.Path != "/aramadetaylist" {
+		if r.URL.Path != "/api/kararlar" {
 			t.Fatal("unexpected additional request")
 		}
-		var body map[string]map[string]any
-		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-			t.Fatal(err)
-		}
-		if body["data"]["arananKelime"] != `"fazla çalışma"` {
+		if r.Method != http.MethodGet || r.URL.Query().Get("searchText") != `"fazla çalışma"` {
 			t.Fatal("plain text would broaden the upstream search")
 		}
-		return response(200, searchFixture), nil
+		return searchFixtureResponse(r), nil
 	})
 	r, err := c.Search(context.Background(), SearchRequest{Query: ptr("fazla çalışma"), PageSize: ptr(3)})
 	if err != nil {
@@ -63,7 +59,7 @@ func TestMetadataOnlySearchDoesNotInventKeyword(t *testing.T) {
 	if err := r.Normalize(); err != nil {
 		t.Fatal(err)
 	}
-	if searchPayload(r)["data"].(map[string]any)["arananKelime"] != "" {
+	if searchParams(r).Get("searchText") != "" {
 		t.Fatal("invented keyword")
 	}
 	out, err := parseSearch([]byte(searchFixture), r)
@@ -78,17 +74,17 @@ func TestProbeDoesNotVerifyIrrelevantOrEmptySearch(t *testing.T) {
 			calls := 0
 			c := testClient(t, func(r *http.Request) (*http.Response, error) {
 				calls++
-				if r.URL.Path == "/aramadetaylist" {
+				if r.URL.Path == "/api/kararlar" {
 					if kind == "empty" {
-						return response(200, `{"data":{"data":[],"recordsTotal":0}}`), nil
+						return response(200, `{"number":0,"size":1,"content":[],"totalElements":0}`), nil
 					}
-					return response(200, searchFixture), nil
+					return searchFixtureResponse(r), nil
 				}
 				body := "<p>Sentetik adli yardım metni.</p>"
 				if kind == "match" {
 					body = "<p>Sentetik FAZLA ÇALIŞMA metni.</p>"
 				}
-				encoded, _ := json.Marshal(map[string]string{"data": body})
+				encoded, _ := json.Marshal(map[string]string{"id": "00000000-0000-4000-8000-000000000001", "kvtcontent": body})
 				return response(200, string(encoded)), nil
 			})
 			report, err := probeClient(context.Background(), c)

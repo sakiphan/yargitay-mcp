@@ -10,6 +10,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -45,8 +46,17 @@ func testClient(t *testing.T, f roundTrip) *Client {
 	return c
 }
 
-const searchFixture = `{"data":{"recordsTotal":1,"recordsFiltered":1,"data":[{"id":"123456","daire":"9. Hukuk Dairesi","esasNo":"2024/123","kararNo":"2025/456","kararTarihi":"21.04.2025"}]}}`
-const documentFixture = `{"data":"<p>Sentetik karar: çalışma.</p><script>bad()</script><p>İkinci paragraf.</p>"}`
+const searchFixture = `{"number":0,"size":10,"totalElements":1,"content":[{"id":"00000000-0000-4000-8000-000000000001","daireAdi":"9. Hukuk Dairesi","dosyaYil":2024,"dosyaSira":123,"kararYil":2025,"kararSira":456,"kararTarihi":"2025-04-21"}]}`
+const documentFixture = `{"id":"00000000-0000-4000-8000-000000000001","kvtcontent":"<p>Sentetik karar: çalışma.</p><script>bad()</script><p>İkinci paragraf.</p>"}`
+
+func searchFixtureResponse(r *http.Request) *http.Response {
+	var root map[string]any
+	_ = json.Unmarshal([]byte(searchFixture), &root)
+	root["number"], _ = strconv.Atoi(r.URL.Query().Get("page"))
+	root["size"], _ = strconv.Atoi(r.URL.Query().Get("size"))
+	b, _ := json.Marshal(root)
+	return response(200, string(b))
+}
 
 func TestSearchValidation(t *testing.T) {
 	cases := []string{`{}`, `{"query":" "}`, `{"query":"ab"}`, `{"query":"abc","page":0}`, `{"query":"abc","page_size":21}`, `{"query":"abc","case_year":1899}`, `{"query":"abc","decision_year":2101}`, `{"query":"abc","case_number_from":0}`, `{"query":"abc","case_number_from":10,"case_number_to":2}`, `{"query":"abc","decision_number_from":10,"decision_number_to":2}`, `{"query":"abc","decision_date_from":"2025-02-30"}`, `{"query":"abc","decision_date_from":"2025-02-01","decision_date_to":"2025-01-01"}`, `{"query":"abc","unit":"ALL"}`, `{"query":"abc","sort_by":"unknown"}`, `{"query":"abc","sort_direction":"unknown"}`}
@@ -65,8 +75,8 @@ func TestSearchValidation(t *testing.T) {
 	if e := r.Normalize(); e != nil {
 		t.Fatal(e)
 	}
-	d := searchPayload(r)["data"].(map[string]any)
-	if d["pageSize"] != 10 || d["baslangicTarihi"] != "01.01.2025" || d["birimYrgHukukDaire"] != "9. Hukuk Dairesi" || d["arananKelime"] != `"çalışma"` {
+	d := searchParams(r)
+	if d.Get("size") != "10" || d.Get("kararTarihiMin") != "2025-01-01" || d.Get("daireIds") != "a2691887-8ff0-40be-aef7-13e3728c7665" || d.Get("searchText") != `"çalışma"` {
 		t.Fatal(d)
 	}
 }
@@ -75,12 +85,12 @@ func TestParserAndUnicodeChunks(t *testing.T) {
 	if e != nil || strings.Contains(text, "bad") || !strings.Contains(text, "\n\n") || !strings.Contains(md, `\[link\]`) {
 		t.Fatalf("bad normalization: %q %q %v", text, md, e)
 	}
-	d := Document{ID: "1", Text: text, Markdown: md}
+	d := Document{ID: "00000000-0000-4000-8000-000000000001", Text: text, Markdown: md}
 	var joined strings.Builder
 	offset := 0
 	var hash *string
 	for {
-		c, e := ChunkDocument(d, DocumentRequest{DocumentID: "1", Offset: &offset, MaxChars: ptr(3), OutputFormat: ptr("text"), ExpectedHash: hash})
+		c, e := ChunkDocument(d, DocumentRequest{DocumentID: "00000000-0000-4000-8000-000000000001", Offset: &offset, MaxChars: ptr(3), OutputFormat: ptr("text"), ExpectedHash: hash})
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -95,14 +105,14 @@ func TestParserAndUnicodeChunks(t *testing.T) {
 		t.Fatal("Unicode chunks changed content")
 	}
 	end := len([]rune(text))
-	c, e := ChunkDocument(d, DocumentRequest{DocumentID: "1", Offset: &end, OutputFormat: ptr("text")})
+	c, e := ChunkDocument(d, DocumentRequest{DocumentID: "00000000-0000-4000-8000-000000000001", Offset: &end, OutputFormat: ptr("text")})
 	if e != nil || c.Content != "" || c.NextOffset != nil {
 		t.Fatal(c, e)
 	}
-	if _, e = ChunkDocument(d, DocumentRequest{DocumentID: "1", Offset: ptr(end + 1), OutputFormat: ptr("text")}); e == nil {
+	if _, e = ChunkDocument(d, DocumentRequest{DocumentID: "00000000-0000-4000-8000-000000000001", Offset: ptr(end + 1), OutputFormat: ptr("text")}); e == nil {
 		t.Fatal("past-end accepted")
 	}
-	if _, e = ChunkDocument(d, DocumentRequest{DocumentID: "1", ExpectedHash: ptr(strings.Repeat("0", 64))}); !errors.Is(e, ErrChanged) {
+	if _, e = ChunkDocument(d, DocumentRequest{DocumentID: "00000000-0000-4000-8000-000000000001", ExpectedHash: ptr(strings.Repeat("0", 64))}); !errors.Is(e, ErrChanged) {
 		t.Fatal(e)
 	}
 	if _, _, e = CleanHTML(`<script>only</script>`); !errors.Is(e, ErrSchema) {
@@ -110,7 +120,7 @@ func TestParserAndUnicodeChunks(t *testing.T) {
 	}
 }
 func TestDocumentValidation(t *testing.T) {
-	for _, r := range []DocumentRequest{{DocumentID: "../1"}, {DocumentID: "abc"}, {DocumentID: "1", Offset: ptr(-1)}, {DocumentID: "1", MaxChars: ptr(0)}, {DocumentID: "1", MaxChars: ptr(100001)}, {DocumentID: "1", OutputFormat: ptr("html")}, {DocumentID: "1", ExpectedHash: ptr("bad")}} {
+	for _, r := range []DocumentRequest{{DocumentID: "../1"}, {DocumentID: "abc"}, {DocumentID: "00000000-0000-4000-8000-000000000001", Offset: ptr(-1)}, {DocumentID: "00000000-0000-4000-8000-000000000001", MaxChars: ptr(0)}, {DocumentID: "00000000-0000-4000-8000-000000000001", MaxChars: ptr(100001)}, {DocumentID: "00000000-0000-4000-8000-000000000001", OutputFormat: ptr("html")}, {DocumentID: "00000000-0000-4000-8000-000000000001", ExpectedHash: ptr("bad")}} {
 		if r.Normalize() == nil {
 			t.Fatal("accepted", r)
 		}
@@ -119,14 +129,14 @@ func TestDocumentValidation(t *testing.T) {
 func TestSchemaChanges(t *testing.T) {
 	r := SearchRequest{Query: ptr("abc")}
 	_ = r.Normalize()
-	for i, raw := range []string{`null`, `[]`, `{}`, `{"data":null}`, `{"data":{"data":null}}`, `{"data":{"data":[],"recordsTotal":true}}`, `{"data":{"data":[],"recordsTotal":"1"}}`, `{"data":{"data":[null]}}`, `{"data":{"data":[{"id":"../1"}]}}`, `{"data":{"data":[{"id":1,"daire":3}]}}`, `{"data":{"data":[{"id":1,"kararTarihi":"bad"}]}}`} {
+	for i, raw := range []string{`null`, `[]`, `{}`, `{"data":null}`, `{"data":{"data":null}}`, `{"data":{"data":[],"recordsTotal":true}}`, `{"data":{"data":[],"recordsTotal":"00000000-0000-4000-8000-000000000001"}}`, `{"data":{"data":[null]}}`, `{"data":{"data":[{"id":"../1"}]}}`, `{"data":{"data":[{"id":1,"daire":3}]}}`, `{"data":{"data":[{"id":1,"kararTarihi":"bad"}]}}`} {
 		t.Run(fmt.Sprint(i), func(t *testing.T) {
 			if _, e := parseSearch([]byte(raw), r); e == nil {
 				t.Fatal("schema accepted")
 			}
 		})
 	}
-	out, e := parseSearch([]byte(`{"new":true,"data":{"data":[{"id":1,"new":"future"}]}}`), r)
+	out, e := parseSearch([]byte(`{"new":true,"number":0,"size":10,"content":[{"id":"00000000-0000-4000-8000-000000000001","new":"future"}]}`), r)
 	if e != nil || out.Total != nil || out.Results[0].Unit != nil {
 		t.Fatal(out, e)
 	}
@@ -135,16 +145,14 @@ func TestClientPayloadCacheAndCoalescing(t *testing.T) {
 	var calls atomic.Int32
 	c := testClient(t, func(r *http.Request) (*http.Response, error) {
 		calls.Add(1)
-		if r.URL.Scheme != "https" || r.URL.Host != "karararama.yargitay.gov.tr" {
+		if r.URL.Scheme != "https" || r.URL.Host != "karararama-services.yargitay.gov.tr" {
 			t.Error("unsafe origin")
 		}
-		if r.URL.Path == "/aramadetaylist" {
-			var body map[string]map[string]any
-			_ = json.NewDecoder(r.Body).Decode(&body)
-			if body["data"]["pageSize"] != float64(10) {
-				t.Error(body)
+		if r.URL.Path == "/api/kararlar" {
+			if r.Method != http.MethodGet || r.URL.Query().Get("size") != "10" {
+				t.Error("wrong method or page size")
 			}
-			return response(200, searchFixture), nil
+			return searchFixtureResponse(r), nil
 		}
 		return response(200, documentFixture), nil
 	})
@@ -162,11 +170,11 @@ func TestClientPayloadCacheAndCoalescing(t *testing.T) {
 	if calls.Load() != 1 {
 		t.Fatal(calls.Load())
 	}
-	a, e := c.GetDecision(context.Background(), "123456")
+	a, e := c.GetDecision(context.Background(), "00000000-0000-4000-8000-000000000001")
 	if e != nil {
 		t.Fatal(e)
 	}
-	b, e := c.GetDecision(context.Background(), "123456")
+	b, e := c.GetDecision(context.Background(), "00000000-0000-4000-8000-000000000001")
 	if e != nil || a.FetchedAt != b.FetchedAt || calls.Load() != 2 || strings.Contains(a.Text, "bad()") {
 		t.Fatal(a, b, e, calls.Load())
 	}
@@ -185,7 +193,7 @@ func TestHTTPFailures(t *testing.T) {
 				return r, nil
 			})
 			c.config.MaxRetries = 2
-			_, e := c.GetDecision(context.Background(), "1")
+			_, e := c.GetDecision(context.Background(), "00000000-0000-4000-8000-000000000001")
 			if e == nil {
 				t.Fatal("expected error")
 			}
@@ -203,7 +211,7 @@ func TestUpstreamAccessAndMalformedBodies(t *testing.T) {
 	for i, body := range []string{`{"metadata":{"FMTY":"ERROR","secret":"PRIVATE"},"data":null}`, `{"status":"EXCEPTION PRIVATE"}`, `{"data":{}}`, `{"data":null}`, `not JSON`} {
 		t.Run(fmt.Sprint(i), func(t *testing.T) {
 			c := testClient(t, func(*http.Request) (*http.Response, error) { return response(200, body), nil })
-			_, e := c.GetDecision(context.Background(), "1")
+			_, e := c.GetDecision(context.Background(), "00000000-0000-4000-8000-000000000001")
 			if e == nil || strings.Contains(e.Error(), "PRIVATE") {
 				t.Fatal(e)
 			}
@@ -214,24 +222,24 @@ func TestUpstreamAccessAndMalformedBodies(t *testing.T) {
 		r.Header.Set("Content-Type", "text/html")
 		return r, nil
 	})
-	if _, e := c.GetDecision(context.Background(), "1"); e != ErrAccess {
+	if _, e := c.GetDecision(context.Background(), "00000000-0000-4000-8000-000000000001"); e != ErrAccess {
 		t.Fatal(e)
 	}
 }
 func TestBoundsTimeoutAndCapacity(t *testing.T) {
 	c := testClient(t, func(*http.Request) (*http.Response, error) { return response(200, strings.Repeat("x", 1025)), nil })
 	c.config.MaxResponseBytes = 1024
-	if _, e := c.GetDecision(context.Background(), "1"); e != ErrSchema {
+	if _, e := c.GetDecision(context.Background(), "00000000-0000-4000-8000-000000000001"); e != ErrSchema {
 		t.Fatal(e)
 	}
 	var calls int
 	c.http.Transport = roundTrip(func(*http.Request) (*http.Response, error) { calls++; return nil, errors.New("PRIVATE timeout") })
-	if _, e := c.GetDecision(context.Background(), "1"); e != ErrUnavailable || calls != 1 {
+	if _, e := c.GetDecision(context.Background(), "00000000-0000-4000-8000-000000000001"); e != ErrUnavailable || calls != 1 {
 		t.Fatal(e, calls)
 	}
 	c.config.Deadline = 10 * time.Millisecond
 	c.limiter.deferFor(time.Hour)
-	if _, e := c.GetDecision(context.Background(), "2"); e != ErrUnavailable {
+	if _, e := c.GetDecision(context.Background(), "00000000-0000-4000-8000-000000000002"); e != ErrUnavailable {
 		t.Fatal(e)
 	}
 	if len(c.limiter.queue) != 0 || c.pending != 0 {
@@ -239,7 +247,7 @@ func TestBoundsTimeoutAndCapacity(t *testing.T) {
 	}
 	c.config.MaxQueue = 1
 	c.pending = 1
-	if _, e := c.GetDecision(context.Background(), "2"); e != ErrCapacity {
+	if _, e := c.GetDecision(context.Background(), "00000000-0000-4000-8000-000000000002"); e != ErrCapacity {
 		t.Fatal(e)
 	}
 	c.pending = 0
@@ -303,13 +311,20 @@ func TestLimiterQueueFull(t *testing.T) {
 }
 func TestConfigCatalogAndTLS(t *testing.T) {
 	u, e := Units("all")
-	if e != nil || len(u.Units) != 51 {
+	if e != nil || len(u.Units) != 53 {
 		t.Fatal(e, len(u.Units))
 	}
+	seen := map[string]bool{}
 	for _, u := range u.Units {
-		if !u.Observed || u.Active != nil {
+		if !u.Observed || u.Active != nil || u.UpstreamField != "daireIds" || !idPattern.MatchString(u.UpstreamValue) || seen[u.UpstreamValue] {
 			t.Fatal("invented metadata")
 		}
+		seen[u.UpstreamValue] = true
+	}
+	old, ok := FindUnit("13. Hukuk Dairesi")
+	current, currentOK := FindUnit("(Kapatılan) 13. Hukuk Dairesi")
+	if !ok || !currentOK || old.UpstreamValue != current.UpstreamValue {
+		t.Fatal("closed chamber alias lost")
 	}
 	c, e := NewClient(DefaultConfig())
 	if e != nil {
@@ -331,7 +346,7 @@ func TestConfigCatalogAndTLS(t *testing.T) {
 	if c.limiter != d.limiter {
 		t.Fatal("not process shared")
 	}
-	for _, pair := range [][2]string{{"YARGITAY_MIN_INTERVAL_SECONDS", "1"}, {"YARGITAY_TIMEOUT_SECONDS", "NaN"}, {"YARGITAY_MAX_PAGE_SIZE", "21"}, {"YARGITAY_BASE_URL", "https://example.com"}, {"YARGITAY_VIEWER_ENABLED", "garbage"}} {
+	for _, pair := range [][2]string{{"YARGITAY_MIN_INTERVAL_SECONDS", "00000000-0000-4000-8000-000000000001"}, {"YARGITAY_TIMEOUT_SECONDS", "NaN"}, {"YARGITAY_MAX_PAGE_SIZE", "21"}, {"YARGITAY_BASE_URL", "https://example.com"}, {"YARGITAY_VIEWER_ENABLED", "garbage"}} {
 		t.Run(pair[0], func(t *testing.T) {
 			t.Setenv(pair[0], pair[1])
 			if _, e := ConfigFromEnv(); e == nil {

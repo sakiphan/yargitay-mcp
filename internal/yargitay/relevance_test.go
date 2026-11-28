@@ -7,18 +7,18 @@ import (
 )
 
 func TestFullTextDeliveryIsNotLegalApproval(t *testing.T) {
-	d := Document{ID: "123", Text: "DAVA KONUSU: sentetik savunma hakkı iddiası. HÜKÜM: başka bir usul meselesi.", Markdown: "sentetik", FetchedAt: time.Now()}
+	d := Document{ID: "00000000-0000-4000-8000-000000000001", Text: "DAVA KONUSU: sentetik savunma hakkı iddiası. HÜKÜM: başka bir usul meselesi.", Markdown: "sentetik", FetchedAt: time.Now()}
 	text := "text"
 	limit := 20
-	first, e := ChunkDocument(d, DocumentRequest{DocumentID: "123", OutputFormat: &text, MaxChars: &limit})
+	first, e := ChunkDocument(d, DocumentRequest{DocumentID: "00000000-0000-4000-8000-000000000001", OutputFormat: &text, MaxChars: &limit})
 	if e != nil {
 		t.Fatal(e)
 	}
-	last, e := ChunkDocument(d, DocumentRequest{DocumentID: "123", OutputFormat: &text, Offset: first.NextOffset})
+	last, e := ChunkDocument(d, DocumentRequest{DocumentID: "00000000-0000-4000-8000-000000000001", OutputFormat: &text, Offset: first.NextOffset})
 	if e != nil {
 		t.Fatal(e)
 	}
-	full, e := ChunkDocument(d, DocumentRequest{DocumentID: "123", OutputFormat: &text})
+	full, e := ChunkDocument(d, DocumentRequest{DocumentID: "00000000-0000-4000-8000-000000000001", OutputFormat: &text})
 	if e != nil {
 		t.Fatal(e)
 	}

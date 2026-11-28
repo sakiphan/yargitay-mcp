@@ -16,13 +16,13 @@ için hukuki uygunluk veya eksiksiz araştırma garantisi verilmez.
 - Yerel stdio; karar istekleri kullanıcının bilgisayarından doğrudan resmî kaynağa gider.
 - `npx` ile kurulumda yalnızca Node.js >=20 gerekir; Go/Python gerekmez.
 - Doğrudan hazır binary kullananlar için Node.js de gerekmez.
-- Dokuz araç, 51 paketlenmiş Yargıtay kurul/daire seçeneği, isteğe bağlı okunabilir karar sayfası.
+- Dokuz araç, 53 paketlenmiş Yargıtay kurul/daire seçeneği, isteğe bağlı okunabilir karar sayfası.
 - Bellek içi cache, 3 saniye ortak hız sınırı, tek sayfa, doğrulanmış TLS.
 - **AGPL-3.0-only**. Ticari kullanım serbesttir; kapsanan türevler için copyleft yükümlülükleri geçerlidir.
 
 ## Kurulum
 
-**Kaynak ağacı sürümü: 0.3.2.** Yayımlanan binary ve paketleri
+**Kaynak ağacı sürümü: 0.3.3.** Yayımlanan binary ve paketleri
 [GitHub Releases](https://github.com/sakiphan/yargitay-mcp/releases) ve
 [sakiphan-yargitay-mcp npm sayfasından](https://www.npmjs.com/package/sakiphan-yargitay-mcp)
 kontrol edebilirsiniz. Kaynak koddan derleme de desteklenir. npm üzerinden
@@ -60,7 +60,7 @@ Node.js ve `npx`, istemcinin PATH'inde bulunmalı; GUI uygulamalarında gerekirs
 `npx` için mutlak yol kullanın. Kurulumdan sonra istemcinizi yeniden başlatın.
 İlk çalıştırma binary indirir; istemcinin başlangıç süresi kısa ise önce terminalde
 `npx -y sakiphan-yargitay-mcp doctor` çalıştırarak önbelleği hazırlayın.
-Sürümü sabitlemek için paket adını `sakiphan-yargitay-mcp@0.3.2` yapın.
+Sürümü sabitlemek için paket adını `sakiphan-yargitay-mcp@0.3.3` yapın.
 Görüntüleyici istenirse komutun sonuna `serve --viewer` ekleyin.
 
 Başlatıcı macOS/Linux/Windows için x64 veya arm64 binary'sini **paketle aynı
@@ -87,13 +87,13 @@ macOS / Linux — kurucuyu inceleyebilirsiniz: [scripts/install.sh](scripts/inst
 `codex` yerine `claude`, `claude-desktop` veya `gemini` seçilebilir:
 
 ```sh
-curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/sakiphan/yargitay-mcp/v0.3.2/scripts/install.sh | sh -s -- --client codex
+curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/sakiphan/yargitay-mcp/v0.3.3/scripts/install.sh | sh -s -- --client codex
 ```
 
 Windows PowerShell — [scripts/install.ps1](scripts/install.ps1):
 
 ```powershell
-& ([scriptblock]::Create((Invoke-WebRequest https://raw.githubusercontent.com/sakiphan/yargitay-mcp/v0.3.2/scripts/install.ps1).Content)) -Client codex
+& ([scriptblock]::Create((Invoke-WebRequest https://raw.githubusercontent.com/sakiphan/yargitay-mcp/v0.3.3/scripts/install.ps1).Content)) -Client codex
 ```
 
 Kurucu ilgili işletim sistemi/işlemci binary'sini ve SHA-256 listesini aynı release'den
@@ -167,7 +167,7 @@ desteklenir. Resmî kaynaklar:
 | --- | --- |
 | `search_yargitay_decisions` | Anahtar kelime, birim, esas/karar yıl-numara ve tarih aralıklarıyla tek sayfa arar |
 | `get_yargitay_decision` | Sınırlı text/markdown parçası, resmî kaynak, hash ve devam offset'i döndürür |
-| `list_yargitay_units` | 51 gözlenmiş form seçeneğini çevrimdışı listeler; `all/boards/civil/criminal` |
+| `list_yargitay_units` | 53 gözlenmiş katalog seçeneğini çevrimdışı listeler; `all/boards/civil/criminal` |
 | `search_aym_decisions` / `get_aym_decision` | Bireysel başvuru veya norm denetimi araması ve metin |
 | `search_danistay_decisions` / `get_danistay_decision` | Danıştay ifade araması ve resmî HTML görüntüleyicisinden temizlenmiş karar metni |
 | `search_aihm_decisions` / `get_aihm_decision` | HUDOC hüküm/karar ve dil filtreli arama, metin |
@@ -205,7 +205,7 @@ Yargıtay örnek araması:
 {"query":"fazla çalışma","unit":"9. Hukuk Dairesi","page_size":5}
 ```
 
-En az bir filtre gerekir. `query` 3–1000 karakterlik düz metin ifadedir; upstream'e
+En az bir filtre gerekir. `query` normalize edildikten sonra 3–248 karakter ve en fazla 30 sözcük içeren düz metin ifadedir; upstream'e
 otomatik çift tırnaklı ifade olarak gönderilir. Dıştaki düz/akıllı tırnaklar normalize
 edilir; içeride çift tırnak veya ters eğik çizgi reddedilir. Boşluklar normalize
 edilir. Gelişmiş sorgu sözdizimi ve semantik arama desteklenmez. İfadenin geçtiği
@@ -216,22 +216,33 @@ kaynağın tüm filtreleri uyguladığına veya sonuçların hukuken ilgili oldu
 Birim tam katalog adı olmalıdır; eksik metadata `null` kalır.
 `case_year`, `decision_year`: 1900–2100; numara aralıkları: 1–99999999.
 Tarihler `YYYY-MM-DD`; başlangıç bitişten büyük olamaz.
-`sort_by`: `decision_date` (varsayılan), `case_number`, `decision_number`.
-`sort_direction`: `desc` (varsayılan), `asc`. Sayfa 1–1000; boyut varsayılan 10,
+`sort_by`: `decision_date` (varsayılan) veya `relevance`.
+`sort_direction`: yalnızca `desc`. Yeni portalın desteklemediği esas/karar
+numarası sıralaması ve `asc`, filtreyi sessizce değiştirmek yerine hata verir. Sayfa 1–1000; boyut varsayılan 10,
 maksimum 20. Otomatik sayfa/daire taraması yoktur.
 
 Aramadan dönen kimlikle belge alın:
 
 ```json
-{"document_id":"123456","output_format":"text","max_chars":30000}
+{"document_id":"00000000-0000-4000-8000-000000000001","output_format":"text","max_chars":30000}
 ```
 
-Bu kimlik yalnızca sentetik örnektir. `next_offset` varsa onu `offset`, dönen
+Bu UUID yalnızca sentetik örnektir. Eski portalın sayısal karar kimlikleri
+yeni API ile uyumlu değildir; yeniden arama yapıp dönen UUID’yi kullanın. `next_offset` varsa onu `offset`, dönen
 `content_sha256` değerini `expected_content_sha256` olarak gönderin. Format aynı kalsın.
 Hash seçilen formatta normalize edilmiş **tam** metnin UTF-8 baytlarına aittir.
 Offset/uzunluk Unicode kod noktası sayar, byte veya görsel karakter kümesi saymaz.
 `max_chars` 1–100000; varsayılan 30000. Tam son offset boş son parça; ilerisi hatadır.
 Markdown bağlantı/görselleri etkinleştirmeyen kaçışlanmış paragraf metnidir.
+
+## 0.3.3 — yeni Yargıtay portalı
+
+25 Kasım 2026’da açılan portalın resmî API’sine geçildi. Arama `GET /api/kararlar`,
+metin erişimi `GET /api/kararlar/karar/{UUID}` kullanır. Daire kataloğu
+28 Kasım’da gözlenen 53 seçenek ve yeni UUID eşlemeleriyle güncellendi.
+Kullanıcı sayfaları 1’den, upstream sayfaları 0’dan başlar; tek çağrı tek sayfadır.
+Eski sayısal karar kimlikleri için yeniden arama gerekir. Desteklenmeyen sıralamalar
+açık hatayla reddedilir. [Doğrulama ve sınırlar](docs/VERIFICATION.md).
 
 ## İstemci yanıtı
 
@@ -276,12 +287,14 @@ uyacağını zorlayan bir mekanizma yoktur. Hatasızlık garantisi değildir.
 `serve --viewer` veya `YARGITAY_VIEWER_ENABLED=true`, rastgele localhost portunda
 oturuma özel adres açar. Kurucu bunu etkinleştirir. `view_url` varsa “Kararı aç”
 bağlantısı olarak kullanılabilir. Sayfa yazdırılabilir; diske karar yazmaz.
-Bağlantı yalnızca aynı bilgisayarda MCP çalışırken geçerlidir. Resmî ham kaynağı
-gösteren `source_url` ayrıca korunur. Başka bilgisayara paylaşılabilir kalıcı link değildir.
+Bağlantı yalnızca aynı bilgisayarda MCP çalışırken geçerlidir. Yerel `view_url` başka bilgisayara paylaşılabilir kalıcı link değildir.
+Yargıtay `source_url` artık resmî portalın `/kararlar/{UUID}` sayfasını açar;
+paylaşmak için bu resmî bağlantıyı kullanabilirsiniz.
 
 ## Sınırlar ve gizlilik
 
-- Yalnızca dört sabit resmî HTTPS origin: `karararama.yargitay.gov.tr`,
+- Sabit resmî HTTPS adresleri: Yargıtay portalı `karararama.yargitay.gov.tr`,
+  API `karararama-services.yargitay.gov.tr`,
   `kararlarbilgibankasi.anayasa.gov.tr`, `karararama.danistay.gov.tr`,
   `hudoc.echr.coe.int`; TLS açık, redirect/proxy kapalı.
 - Bütün istemci nesneleri aynı süreç içindeki sırayı paylaşır: eşzamanlılık 1,
@@ -337,7 +350,7 @@ go mod verify
 gofmt -w cmd internal scripts/notices
 go vet ./...
 GOPROXY=off go test -race -cover ./...
-sh scripts/release.sh v0.3.2
+sh scripts/release.sh v0.3.3
 npm ci --ignore-scripts
 npm run check
 npm test
@@ -390,7 +403,7 @@ Token sadece son `npm publish` adımında `NODE_AUTH_TOKEN` olarak verilir; publ
 Secret eksik veya yetkisizse iş hata verir; GitHub release'i geri alınmaz. Secret'ı
 düzelttikten sonra Actions üzerinden başarısız işi yeniden çalıştırabilirsiniz.
 Workflow kodu düzeltildiyse eski işi yeniden çalıştırmak yerine **Actions → Publish npm
-→ Run workflow** yoluyla `main` dalını ve `release_tag=v0.3.2` gibi mevcut sürümü
+→ Run workflow** yoluyla `main` dalını ve `release_tag=v0.3.3` gibi mevcut sürümü
 seçin. Bu yol yalnız yayımlanmış, taslak/prerelease olmayan release'i kabul eder;
 aynı tarball ve altı binary tekrar doğrulanır, yeniden derlenmez. npm'de zaten
 yayımlanmış bir sürümün üzerine yazılmaz; bu yol henüz yayımlanmamış paketler içindir.
